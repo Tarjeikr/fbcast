@@ -2,7 +2,7 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2026-12-04 21:32 UTC.
+Last scoring run: 2026-12-05 00:04 UTC.
 
 ## Forecast for Saturday 5 December 2026
 
@@ -50,16 +50,16 @@ A forecast counts only if it was issued before the results were published; 10 of
 
 ## Backtest of the model
 
-The live record above is the test that counts. This is what to expect from it: a walk-forward backtest from Sat 1 Nov 2025 to Fri 27 Nov 2026, refitted every month, in which every forecast comes from a model that had seen nothing from its own month.
+The live record above is the test that counts. This is what to expect from it: a walk-forward backtest from Mon 1 Dec 2025 to Thu 3 Dec 2026, refitted every month, in which every forecast comes from a model that had seen nothing from its own month.
 
 | | Days | Average price | Error, €/MWh | Error of yesterday's price | In band |
 | --- | --- | --- | --- | --- | --- |
-| DE base | 392 | 120 | 13.2 | 26.5 | 80% |
-| DE peak | 280 | 122 | 18.7 | 32.8 | 79% |
-| FR base | 392 | 94 | 15.3 | 22.3 | 78% |
-| FR peak | 280 | 94 | 20.0 | 26.9 | 75% |
-| DE−FR base | 392 | +26 | 12.1 | 18.3 | 79% |
-| DE−FR peak | 280 | +29 | 16.0 | 26.5 | 77% |
+| DE base | 368 | 124 | 14.2 | 27.9 | 78% |
+| DE peak | 264 | 126 | 20.4 | 35.0 | 78% |
+| FR base | 368 | 100 | 16.2 | 23.6 | 80% |
+| FR peak | 264 | 99 | 21.1 | 28.2 | 75% |
+| DE−FR base | 368 | +24 | 12.0 | 18.3 | 79% |
+| DE−FR peak | 264 | +27 | 16.0 | 26.9 | 77% |
 
 ## Where things are
 
