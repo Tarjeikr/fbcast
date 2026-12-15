@@ -2,17 +2,17 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2026-12-15 04:00 UTC.
+Last scoring run: 2026-12-15 10:54 UTC.
 
-## Forecast for Tuesday 15 December 2026
+## Forecast for Wednesday 16 December 2026
 
-Issued 14 Dec at 10:00 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
+Issued 15 Dec at 09:56 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
 
 | | Base | Peak |
 | --- | --- | --- |
-| DE | 182 (169 to 216) | 197 (181 to 243) |
-| FR | 185 (169 to 231) | 200 (178 to 269) |
-| DE−FR | −9 (−22 to +2) | −10 (−26 to +4) |
+| DE | 157 (146 to 201) | 170 (157 to 227) |
+| FR | 152 (134 to 182) | 161 (135 to 210) |
+| DE−FR | −3 (−12 to +7) | −3 (−11 to +11) |
 
 ## Record since Wednesday 25 November 2026: 20 days counted
 
