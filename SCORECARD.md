@@ -2,37 +2,38 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2026-12-16 23:30 UTC.
+Last scoring run: 2026-12-17 14:36 UTC.
 
-## Forecast for Thursday 17 December 2026
+## Forecast for Friday 18 December 2026
 
-Issued 16 Dec at 10:01 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
+Issued 17 Dec at 09:57 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
 
 | | Base | Peak |
 | --- | --- | --- |
-| DE | 178 (157 to 279) | 205 (180 to 379) |
-| FR | 168 (151 to 205) | 188 (162 to 260) |
-| DE−FR | +20 (−5 to +54) | +28 (−8 to +77) |
+| DE | 171 (159 to 227) | 184 (170 to 259) |
+| FR | 168 (151 to 192) | 185 (159 to 224) |
+| DE−FR | +12 (−4 to +38) | +5 (−8 to +25) |
 
-## Record since Wednesday 25 November 2026: 22 days counted
+## Record since Wednesday 25 November 2026: 23 days counted
 
 | | Days | Error, €/MWh | Error of yesterday's price | In band |
 | --- | --- | --- | --- | --- |
-| DE base | 22 | 36.9 | 61.5 | 13 of 22 |
-| DE peak | 16 | 59.3 | 91.1 | 12 of 16 |
-| FR base | 22 | 24.9 | 38.3 | 17 of 22 |
-| FR peak | 16 | 38.2 | 46.3 | 15 of 16 |
-| DE−FR base | 22 | 18.9 | 27.7 | 20 of 22 |
-| DE−FR peak | 16 | 37.1 | 55.8 | 12 of 16 |
+| DE base | 23 | 35.8 | 59.3 | 14 of 23 |
+| DE peak | 17 | 56.3 | 87.1 | 13 of 17 |
+| FR base | 23 | 24.0 | 37.2 | 18 of 23 |
+| FR peak | 17 | 36.4 | 44.9 | 16 of 17 |
+| DE−FR base | 23 | 18.7 | 26.6 | 21 of 23 |
+| DE−FR peak | 17 | 35.4 | 52.5 | 13 of 17 |
 
 Error is the average absolute difference between the P50 and the price that cleared. The benchmark is the same error for a forecast that repeats the product's last delivered price: yesterday's for base, the previous weekday's for peak. In band counts the days on which the outcome fell inside the P10 to P90 band, which should be about four in five.
 
-A forecast counts only if it was issued before the results were published; 22 of the 22 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov.
+A forecast counts only if it was issued before the results were published; 23 of the 23 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov.
 
 ## Day by day: forecast → price that cleared, €/MWh
 
 | Day | DE base | DE peak | FR base | FR peak | DE−FR base | DE−FR peak |
 | --- | --- | --- | --- | --- | --- | --- |
+| Fri 18 Dec | 171 → 162 | 184 → 175 | 168 → 164 | 185 → 178 | +12 → −2 | +5 → −3 |
 | Thu 17 Dec | 178 → 173 | 205 → 199 | 168 → 176 | 188 → 201 | +20 → −3 | +28 → −2 |
 | Wed 16 Dec | 157 → 151 | 170 → 168 | 152 → 158 | 161 → 172 | −3 → −8 | −3 → −5 |
 | Tue 15 Dec | 182 → 164 * | 197 → 182 | 185 → 170 | 200 → 185 | −9 → −6 | −10 → −3 |
