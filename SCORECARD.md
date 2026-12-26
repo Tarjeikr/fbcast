@@ -2,11 +2,11 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2026-12-26 14:36 UTC. Awaiting scoring: 2026-12-25, 2026-12-26, 2026-12-27.
+Last scoring run: 2026-12-26 14:45 UTC.
 
 ## Latest forecast: Sunday 27 December 2026
 
-This forecast was issued from the grid model alone, because the inputs of the price model were not on JAO in time. It carries no price forecast and is not part of the record.
+This forecast was issued from the grid model alone, because the inputs of the price model (JAO's pre-coupling data for the day, and the day-ahead prices up to the day before) were not available in time. It carries no price forecast and is not part of the record.
 
 ## Record since Wednesday 25 November 2026: 29 days counted
 
@@ -21,7 +21,7 @@ This forecast was issued from the grid model alone, because the inputs of the pr
 
 Error is the average absolute difference between the P50 and the price that cleared. The benchmark is the same error for a forecast that repeats the product's last delivered price: yesterday's for base, the previous weekday's for peak. In band counts the days on which the outcome fell inside the P10 to P90 band, which should be about four in five.
 
-A forecast counts only if it was issued before the results were published; 29 of the 29 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov.
+A forecast counts only if it was issued before the results were published; 29 of the 29 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov. No price forecast, so not in the record: Fri 25 Dec, Sat 26 Dec, Sun 27 Dec; on those days the inputs of the price model were not available in time and the forecast came from the grid model alone.
 
 ## Day by day: forecast → price that cleared, €/MWh
 
