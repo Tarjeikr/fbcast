@@ -2,9 +2,9 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2026-12-25 22:17 UTC. Awaiting scoring: 2026-12-25, 2026-12-26.
+Last scoring run: 2026-12-26 14:36 UTC. Awaiting scoring: 2026-12-25, 2026-12-26, 2026-12-27.
 
-## Latest forecast: Saturday 26 December 2026
+## Latest forecast: Sunday 27 December 2026
 
 This forecast was issued from the grid model alone, because the inputs of the price model were not on JAO in time. It carries no price forecast and is not part of the record.
 
