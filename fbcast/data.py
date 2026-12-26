@@ -1,4 +1,5 @@
-"""Data access: JAO Core publication tool (public, no key) and energy-charts.info day-ahead prices (SMARD).
+"""Data access: JAO Core publication tool (public, no key) and day-ahead prices (SMARD), from the energy-charts.info API
+or, when that API fails or is behind, from SMARD's own chart data.
 
 Everything is cached as one JSON file per dataset and day under DATA_DIR so re-runs are cheap and the
 information set of a forecast can be reconstructed later. The long history used by the fundamentals model is
@@ -9,6 +10,8 @@ import pandas as pd, requests
 
 JAO = "https://publicationtool.jao.eu/core/api/data/"
 PRICES = "https://api.energy-charts.info/price"
+SMARD = "https://www.smard.de/app/chart_data"     # the Bundesnetzagentur's own platform, where the API above has these prices from
+SMARD_SERIES = {"DE-LU": 4169, "FR": 254}          # SMARD's numbers for the day-ahead price of Germany/Luxembourg and of France
 DATA_DIR = os.environ.get("FBCAST_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"))
 FC_KEEP = ["dateTimeUtc", "tso", "cneName", "contName", "direction", "elementType", "presolved", "ram", "minRamFactor", "fmax", "frm",
            "fref", "fcore", "fall", "fuaf", "amr", "ptdf_DE", "ptdf_FR", "ptdf_NL", "ptdf_BE", "ptdf_AT"]
@@ -112,31 +115,139 @@ def fill_fr_from_jao(df, max_days=40):
     return df.drop(columns="de_minus_fr")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Day-ahead prices: the energy-charts API, and SMARD itself when that API fails or is behind
+# ---------------------------------------------------------------------------------------------------------------------
+class FeedDown(Exception):
+    """The energy-charts API did not deliver: an error status, no answer, or an answer that is not the expected JSON."""
+
+
+_FEED_DOWN_UNTIL = 0.0   # epoch seconds. Once the API has failed it is not asked again for half an hour: an outage costs a run seconds, not minutes
+
+
+def _feed(bzn, start, end):
+    """One zone from the energy-charts API, as {"unix_seconds": [...], "price": [...]} in native resolution.
+    The API rate-limits shared addresses (HTTP 429): Retry-After is honoured, up to a minute at a time. A request is tried three
+    times in all; then FeedDown is raised and SMARD takes over. HTTP 404 means the API has nothing for the zone in this range."""
+    global _FEED_DOWN_UNTIL
+    if time.time() < _FEED_DOWN_UNTIL:
+        raise FeedDown("it failed earlier in this run")
+    why = "no answer"
+    for a in range(3):
+        wait = 5 * 3 ** a
+        try:
+            r = _S.get(PRICES, params={"bzn": bzn, "start": start, "end": end}, timeout=(20, 60))
+            if r.status_code == 200:
+                j = r.json()
+                return {"unix_seconds": list(j["unix_seconds"]), "price": list(j["price"])}
+            why = f"HTTP {r.status_code}"
+            if r.status_code == 429:
+                try:
+                    wait = min(60, int(r.headers.get("Retry-After") or 0) or 20 * (a + 1))
+                except ValueError:
+                    wait = 20 * (a + 1)
+        except Exception as e:
+            why = type(e).__name__
+        if why == "HTTP 404":
+            raise FeedDown(why)
+        if a < 2:
+            time.sleep(wait)
+    _FEED_DOWN_UNTIL = time.time() + 1800
+    raise FeedDown(why)
+
+
+def _smard_json(path):
+    """One file of SMARD's chart data, tried four times."""
+    for a in range(4):
+        try:
+            r = _S.get(f"{SMARD}/{path}", timeout=(20, 90), headers={"User-Agent": "fbcast (github.com/Tarjeikr/fbcast)"})
+            r.raise_for_status()
+            return r.json()
+        except Exception:
+            if a == 3:
+                raise
+            time.sleep(3 * 3 ** a)
+
+
+def _smard(bzn, start, end):
+    """One zone from SMARD for the CET days start to end (both included), in the same shape as _feed.
+    SMARD keeps each series in weekly files of 15-minute values; before October 2025, when the auction moved to 15-minute
+    products, they hold the hourly price four times over, so an hourly average comes out the same from either source.
+    Checked on 26 Dec 2026: rescored with prices from SMARD alone, the 30 scorecards of the record (25 Nov to 24 Dec 2026),
+    whose prices had come from the API, came out the same in every value, and `python -m fbcast.score --verify` passed on
+    all 49 scorecards."""
+    n = SMARD_SERIES[bzn]
+    lo, hi = int(day_bounds(start)[0].timestamp()) * 1000, int(day_bounds(end)[1].timestamp()) * 1000
+    weeks = sorted(_smard_json(f"{n}/DE/index_quarterhour.json")["timestamps"])   # start of each weekly file, epoch milliseconds
+    secs, price = [], []
+    for i, w in enumerate(weeks):
+        nxt = weeks[i + 1] if i + 1 < len(weeks) else w + 8 * 86400000
+        if w >= hi or nxt <= lo:
+            continue
+        for ms, v in _smard_json(f"{n}/DE/{n}_DE_quarterhour_{w}.json")["series"]:
+            if v is not None and lo <= ms < hi:
+                secs.append(int(ms) // 1000); price.append(float(v))
+        time.sleep(0.1)
+    if not secs:
+        raise RuntimeError(f"SMARD has no prices for {bzn} {start}..{end}")
+    return {"unix_seconds": secs, "price": price}
+
+
+def _last_day(j):
+    """The CET day of the last price in a download, or "" if it holds none."""
+    secs = [s for s, p in zip(j["unix_seconds"], j["price"]) if p is not None]
+    return pd.Timestamp(max(secs), unit="s", tz="UTC").tz_convert("Europe/Berlin").strftime("%Y-%m-%d") if secs else ""
+
+
+def _auctioned():
+    """The last CET day whose prices should be published by now: tomorrow from 14:30 CET (the auction clears at about 13:00), today before."""
+    now = pd.Timestamp.now(tz="Europe/Berlin")
+    return (now + pd.Timedelta(days=1 if (now.hour, now.minute) >= (14, 30) else 0)).strftime("%Y-%m-%d")
+
+
+def _zone(bzn, start, end):
+    """Day-ahead prices of one zone for the dates start to end, as {"unix_seconds": [...], "price": [...]}: from the
+    energy-charts API, or from SMARD when the API does not deliver or its series stops short of the last day that should be
+    there. Of two series the one that reaches further is taken. The last day that should be there is the day before `end`,
+    or the latest day already auctioned if that is earlier.
+    Until 26 Dec 2026 nothing stood behind the API. From 24 Dec 2026 it answered every request with HTTP 503 for days: the
+    forecasts for 25, 26 and 27 Dec went out from the grid model alone, nothing could be scored and every retrain failed."""
+    need = min((pd.Timestamp(end) - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), _auctioned())
+    feed = None
+    try:
+        feed = _feed(bzn, start, end)
+        if _last_day(feed) >= need:
+            return feed
+        why = "the energy-charts series " + (f"stops on {_last_day(feed)}" if _last_day(feed) else "is empty")
+    except FeedDown as e:
+        why = f"the energy-charts API did not deliver ({e})"
+    try:
+        smard = _smard(bzn, start, end)
+    except Exception as e:
+        if feed is not None and _last_day(feed):
+            return feed   # shorter than it should be, and still the best there is
+        raise RuntimeError(f"no day-ahead prices for {bzn} {start}..{end}: {why}, and SMARD failed ({type(e).__name__}: {str(e)[:80]})") from e
+    if feed is not None and _last_day(feed) >= _last_day(smard):
+        return feed
+    print(f"day-ahead prices for {bzn}, {start} to {end}, taken from SMARD: {why}", flush=True)
+    return smard
+
+
 def fetch_prices(start, end, zones=("DE-LU", "FR")):
-    """Day-ahead prices from energy-charts (SMARD), native resolution, as a DataFrame with columns t, DE, FR.
-    The API rate-limits shared addresses (HTTP 429), so requests back off patiently and honour Retry-After.
-    A zone the feed has nothing for in the whole range (HTTP 404) comes back empty; French gaps are filled from JAO."""
+    """Day-ahead prices, native resolution, as a DataFrame with columns t, DE, FR: each zone from the energy-charts API, or
+    from SMARD when the API fails or is behind (see _zone). Without a German price the call fails. A French price that
+    neither source has comes back empty, and French gaps are filled from the German price and JAO's price spread."""
     out = None
     for bzn in zones:
         col = "DE" if bzn == "DE-LU" else bzn
-        r = None
-        for a in range(7):
-            try:
-                r = _S.get(PRICES, params={"bzn": bzn, "start": start, "end": end}, timeout=120)
-                if r.status_code in (200, 404):
-                    break
-                wait = int(r.headers.get("Retry-After", 0) or 0) or min(120, 20 * 2 ** a)
-            except Exception:
-                wait = min(120, 20 * 2 ** a)
-            time.sleep(wait)
-        if r is None:
-            raise RuntimeError(f"energy-charts did not answer for {bzn} {start}..{end}")
-        if r.status_code == 404 and col != "DE":
-            d = pd.DataFrame({"t": pd.Series([], dtype="datetime64[ns, UTC]"), col: pd.Series([], dtype=float)})
-        else:
-            r.raise_for_status()
-            j = r.json()
+        try:
+            j = _zone(bzn, start, end)
             d = pd.DataFrame({"t": pd.to_datetime(j["unix_seconds"], unit="s", utc=True), col: j["price"]})
+        except Exception as e:
+            if col == "DE":
+                raise
+            print(f"no {bzn} prices from the API or SMARD ({type(e).__name__}: {str(e)[:120]}); trying JAO's price spread", flush=True)
+            d = pd.DataFrame({"t": pd.Series([], dtype="datetime64[ns, UTC]"), col: pd.Series([], dtype=float)})
         out = d if out is None else out.merge(d, on="t", how="outer")
         time.sleep(5)
     return fill_fr_from_jao(out).sort_values("t").dropna().reset_index(drop=True)
@@ -225,23 +336,14 @@ def load_windows(ds, start, end, keep=None, workers=6):
 
 
 def _price_request(bzn, start, end):
-    r = None
-    for a in range(8):
-        try:
-            r = _S.get(PRICES, params={"bzn": bzn, "start": start, "end": end}, timeout=180)
-            if r.status_code == 200:
-                j = r.json()
-                return {"unix_seconds": j["unix_seconds"], "price": j["price"]}
-            wait = int(r.headers.get("Retry-After", 0) or 0) or min(180, 30 * (a + 1))
-        except Exception:
-            wait = min(180, 30 * (a + 1))
-        time.sleep(wait)
-    raise RuntimeError(f"energy-charts did not return prices for {bzn} {start}..{end}")
+    """One zone and one stretch of the long history: from the energy-charts API, or from SMARD when the API fails or is behind."""
+    return _zone(bzn, start, end)
 
 
 def load_prices_long(start, end, zones=("DE-LU", "FR")):
     """Day-ahead prices between two dates, native resolution, columns t, DE, FR. One request per zone and calendar year,
-    spaced out because the API rate-limits; closed years are cached, the current year is downloaded each time."""
+    spaced out because the API rate-limits; closed years are cached, the current year is downloaded each time.
+    A closed year is cached only if the download reaches its last days: a year cut short by an outage must not be kept."""
     os.makedirs(DATA_DIR, exist_ok=True)
     this_year = pd.Timestamp.now("UTC").year
     out = None
@@ -254,7 +356,7 @@ def load_prices_long(start, end, zones=("DE-LU", "FR")):
                 j = json.load(open(fn))
             else:
                 j = _price_request(bzn, f"{year}-01-01", f"{year}-12-31" if year < this_year else end)
-                if year < this_year:
+                if year < this_year and _last_day(j) >= f"{year}-12-30":
                     json.dump(j, open(fn, "w"))
                 time.sleep(6)
             frames.append(pd.DataFrame({"t": pd.to_datetime(j["unix_seconds"], unit="s", utc=True), col: j["price"]}))

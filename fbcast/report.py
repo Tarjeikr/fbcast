@@ -330,6 +330,8 @@ def main():
     record = sorted(d for d, f in fcs.items() if (f.get("model") or {}).get("version", 1) >= 2)     # issued by the fundamentals model
     counted = [scs[d] for d in record if d in scs and scs[d]["status"] == "ex-ante" and (scs[d].get("daily") or {}).get("DE_base")]
     late = [d for d in record if (scs[d]["status"] if d in scs else fcs[d]["status"]) == "late"]
+    # days since the record began on which the price model could not be used and the forecast came from the grid model alone
+    no_price = sorted(d for d, f in fcs.items() if record and d > record[0] and (f.get("model") or {}).get("version", 1) < 2)
     lines = ["# Scorecard: German and French day-ahead prices, base and peak", "",
              "Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction "
              "and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.", ""]
@@ -348,7 +350,8 @@ def main():
         if "DE_peak" not in d:
             lines += ["", f"There is no peak product on a {pd.Timestamp(lf['day']).strftime('%A')}."]
     elif lf is not None and record:
-        lines += [f"## Latest forecast: {_day(lf['day'], long=True)}", "", "This forecast was issued from the grid model alone, because the inputs of the price model were not on JAO in time. "
+        lines += [f"## Latest forecast: {_day(lf['day'], long=True)}", "", "This forecast was issued from the grid model alone, because the inputs of the price model "
+                  "(JAO's pre-coupling data for the day, and the day-ahead prices up to the day before) were not available in time. "
                   "It carries no price forecast and is not part of the record."]
     else:
         lines += ["## Forecast", "", "The first forecast of this record has not been issued yet."]
@@ -367,7 +370,9 @@ def main():
         lines += ["", "Error is the average absolute difference between the P50 and the price that cleared. The benchmark is the same error for a forecast that repeats the product's last delivered price: "
                   "yesterday's for base, the previous weekday's for peak. In band counts the days on which the outcome fell inside the P10 to P90 band, which should be about four in five.", "",
                   f"A forecast counts only if it was issued before the results were published; {n_pre} of the {len(counted)} were issued before the auction closed."
-                  + (f" Not counted, because issued late: {', '.join(_day(x) for x in late)}." if late else "")]
+                  + (f" Not counted, because issued late: {', '.join(_day(x) for x in late)}." if late else "")
+                  + (f" No price forecast, so not in the record: {', '.join(_day(x) for x in no_price)}; on those days the inputs of the price model "
+                     "were not available in time and the forecast came from the grid model alone." if no_price else "")]
         lines += ["", "## Day by day: forecast → price that cleared, €/MWh", "", "| Day | " + " | ".join(n for _, n in PRODUCTS) + " |", "| --- |" + " --- |" * len(PRODUCTS)]
         out_of_band = False
         for sc in sorted(counted, key=lambda x: x["day"], reverse=True)[:60]:
