@@ -2,7 +2,7 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2027-01-01 20:59 UTC. Awaiting scoring: 2027-01-02.
+Last scoring run: 2027-01-01 22:53 UTC.
 
 ## Forecast for Saturday 2 January 2027
 
@@ -16,25 +16,26 @@ Issued 1 Jan at 09:56 CET, before the auction closed. €/MWh: the P50, with the
 
 There is no peak product on a Saturday.
 
-## Record since Wednesday 25 November 2026: 34 days counted
+## Record since Wednesday 25 November 2026: 35 days counted
 
 | | Days | Error, €/MWh | Error of yesterday's price | In band |
 | --- | --- | --- | --- | --- |
-| DE base | 34 | 29.1 | 49.1 | 22 of 34 |
+| DE base | 35 | 29.2 | 49.8 | 23 of 35 |
 | DE peak | 26 | 42.5 | 71.8 | 20 of 26 |
-| FR base | 34 | 22.6 | 37.0 | 28 of 34 |
+| FR base | 35 | 23.0 | 38.2 | 28 of 35 |
 | FR peak | 26 | 29.7 | 41.2 | 25 of 26 |
-| DE−FR base | 34 | 18.1 | 24.9 | 30 of 34 |
+| DE−FR base | 35 | 17.7 | 24.3 | 31 of 35 |
 | DE−FR peak | 26 | 29.5 | 39.0 | 20 of 26 |
 
 Error is the average absolute difference between the P50 and the price that cleared. The benchmark is the same error for a forecast that repeats the product's last delivered price: yesterday's for base, the previous weekday's for peak. In band counts the days on which the outcome fell inside the P10 to P90 band, which should be about four in five.
 
-A forecast counts only if it was issued before the results were published; 34 of the 34 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov. No price forecast, so not in the record: Fri 25 Dec, Sat 26 Dec, Sun 27 Dec; on those days the inputs of the price model were not available in time and the forecast came from the grid model alone.
+A forecast counts only if it was issued before the results were published; 35 of the 35 were issued before the auction closed. Not counted, because issued late: Wed 25 Nov. No price forecast, so not in the record: Fri 25 Dec, Sat 26 Dec, Sun 27 Dec; on those days the inputs of the price model were not available in time and the forecast came from the grid model alone.
 
 ## Day by day: forecast → price that cleared, €/MWh
 
 | Day | DE base | DE peak | FR base | FR peak | DE−FR base | DE−FR peak |
 | --- | --- | --- | --- | --- | --- | --- |
+| Sat 2 Jan | 90 → 120 | – | 84 → 121 * | – | +2 → −1 | – |
 | Fri 1 Jan | 65 → 45 * | 68 → 57 | 64 → 43 | 52 → 41 | +2 → +2 | +6 → +16 |
 | Thu 31 Dec | 88 → 84 | 106 → 92 | 82 → 73 | 105 → 79 | +2 → +11 | +2 → +13 * |
 | Wed 30 Dec | 64 → 79 | 78 → 114 | 73 → 87 | 85 → 121 | −3 → −9 | −1 → −7 |
