@@ -2,19 +2,19 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2027-01-01 22:53 UTC.
+Last scoring run: 2027-01-02 14:49 UTC. Awaiting scoring: 2027-01-03.
 
-## Forecast for Saturday 2 January 2027
+## Forecast for Sunday 3 January 2027
 
-Issued 1 Jan at 09:56 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
+Issued 2 Jan at 10:28 CET, before the auction closed. €/MWh: the P50, with the P10 to P90 band in brackets.
 
 | | Base | Peak |
 | --- | --- | --- |
-| DE | 90 (71 to 135) | – |
-| FR | 84 (61 to 111) | – |
-| DE−FR | +2 (−2 to +10) | – |
+| DE | 127 (97 to 134) | – |
+| FR | 77 (63 to 96) | – |
+| DE−FR | +5 (−0 to +7) | – |
 
-There is no peak product on a Saturday.
+There is no peak product on a Sunday.
 
 ## Record since Wednesday 25 November 2026: 35 days counted
 
@@ -75,16 +75,16 @@ A forecast counts only if it was issued before the results were published; 35 of
 
 ## Backtest of the model
 
-The live record above is the test that counts. This is what to expect from it: a walk-forward backtest from Mon 1 Dec 2025 to Fri 25 Dec 2026, refitted every month, in which every forecast comes from a model that had seen nothing from its own month.
+The live record above is the test that counts. This is what to expect from it: a walk-forward backtest from Thu 1 Jan 2026 to Fri 1 Jan 2027, refitted every month, in which every forecast comes from a model that had seen nothing from its own month.
 
 | | Days | Average price | Error, €/MWh | Error of yesterday's price | In band |
 | --- | --- | --- | --- | --- | --- |
-| DE base | 390 | 129 | 14.7 | 29.0 | 78% |
-| DE peak | 280 | 132 | 20.6 | 36.4 | 79% |
-| FR base | 390 | 105 | 16.4 | 24.5 | 81% |
-| FR peak | 280 | 106 | 21.1 | 28.6 | 77% |
-| DE−FR base | 390 | +24 | 12.4 | 18.7 | 79% |
-| DE−FR peak | 280 | +26 | 16.4 | 27.2 | 78% |
+| DE base | 366 | 130 | 15.4 | 30.0 | 79% |
+| DE peak | 262 | 133 | 21.5 | 37.6 | 81% |
+| FR base | 366 | 107 | 17.2 | 25.2 | 83% |
+| FR peak | 262 | 108 | 22.1 | 29.4 | 79% |
+| DE−FR base | 366 | +23 | 12.5 | 18.8 | 80% |
+| DE−FR peak | 262 | +25 | 16.5 | 27.2 | 77% |
 
 ## Where things are
 
