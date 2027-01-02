@@ -2,7 +2,7 @@
 
 Forecasts of the German (DE-LU) and French day-ahead base and peak prices and of the DE−FR spread, issued every morning before the 12:00 CET auction and scored the next day against the prices that cleared. Base is all hours of the day; peak is Monday to Friday, 08:00 to 20:00 CET.
 
-Last scoring run: 2027-01-02 14:49 UTC. Awaiting scoring: 2027-01-03.
+Last scoring run: 2027-01-02 19:02 UTC. Awaiting scoring: 2027-01-03.
 
 ## Forecast for Sunday 3 January 2027
 
